@@ -1,0 +1,6 @@
+# your own scores
+data/
+
+# exercises copied from the official g.a.s.t. PDF, which is copyrighted
+tests/official.local.test.js
+*.pdf

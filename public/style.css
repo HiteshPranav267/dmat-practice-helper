@@ -1,0 +1,109 @@
+/* Styled after a printed exam booklet: black rules, square corners, one accent. */
+:root {
+  --ink: #111;
+  --muted: #5c5c5c;
+  --rule: #bdbdbd;
+  --accent: #99005c;
+  --accent-soft: #b0457f;
+  --good: #00703c;
+  --bad: #b3261e;
+  --shade: #e8e8e8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.45 Arial, Helvetica, sans-serif; color: var(--ink); background: #fff; }
+h2 { font-size: 18px; color: var(--accent); margin: 36px 0 10px; }
+h3 { font-size: 15px; margin: 20px 0 6px; }
+
+header { position: sticky; top: 0; z-index: 2; color: #fff; }
+.bar { display: flex; gap: 32px; align-items: baseline; padding: 9px 24px; background: var(--accent); }
+.bar .right { margin-left: auto; }
+.subbar { padding: 5px 24px; background: var(--accent-soft); font-weight: bold; font-size: 14px; }
+#clock { font-size: 20px; font-weight: bold; font-variant-numeric: tabular-nums; }
+#clock.low { background: #fff; color: var(--bad); padding: 1px 8px; }
+
+.page { max-width: 1040px; margin: 0 auto; padding: 24px; }
+.page.narrow { max-width: 680px; }
+.page.task { padding-bottom: 150px; }
+.note { color: var(--muted); font-size: 14px; }
+.warning { border: 1px solid var(--ink); border-left: 6px solid var(--accent); padding: 8px 12px; }
+
+button, select, input { font: inherit; color: inherit; border: 1px solid var(--ink); border-radius: 0; background: #fff; padding: 6px 14px; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: var(--shade); }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: var(--ink); color: #fff; }
+button.primary:hover:not(:disabled) { background: var(--accent); }
+button.link { border: 0; padding: 0; text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.controls span { color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { border-bottom: 1px solid var(--rule); padding: 8px 10px 8px 0; text-align: left; vertical-align: middle; }
+tr:first-child th { border-bottom: 2px solid var(--ink); font-size: 13px; }
+.sections th { font-size: 17px; }
+.actions { text-align: right; white-space: nowrap; }
+.actions button { margin-left: 8px; }
+.meter { display: inline-block; width: 90px; height: 9px; border: 1px solid var(--ink); }
+.meter span { display: block; height: 100%; background: var(--accent); }
+
+.matrix { display: block; width: 100%; height: auto; }
+figure { margin: 0; grid-row: 1; }
+figcaption, .answers p { text-align: center; font-size: 13px; color: var(--muted); margin: 3px 0; }
+.figures { display: grid; grid-template-columns: repeat(6, minmax(0, 150px)); gap: 12px; justify-content: center; align-items: start; }
+.answers { grid-row: 1; display: flex; flex-direction: column; }
+.unknown { aspect-ratio: 1; border: 2px solid var(--ink); display: grid; place-items: center; font-size: 34px; font-weight: bold; }
+.option { display: block; width: 100%; padding: 6px; margin-top: 8px; border: 3px solid transparent; background: #fff; }
+.option span { display: block; font-size: 12px; font-weight: bold; }
+.option.picked { border-color: var(--ink); background: var(--shade); }
+.option.right { border-color: var(--good); }
+.option.wrong { border-color: var(--bad); }
+
+.equations { display: flex; flex-wrap: wrap; gap: 72px; justify-content: center; align-items: flex-start; }
+.equations ul { list-style: none; margin: 0; padding: 0; font-size: 24px; line-height: 2; }
+.entries { display: flex; flex-direction: column; gap: 10px; font-size: 20px; }
+.entries input { width: 72px; font-size: 20px; text-align: center; margin-left: 6px; }
+.entries span { font-size: 14px; margin-left: 8px; }
+
+.latin { display: flex; gap: 48px; justify-content: center; align-items: flex-start; }
+.grid { display: grid; grid-template-columns: repeat(5, 56px); grid-auto-rows: 56px; border: 1px solid var(--ink); border-width: 1px 0 0 1px; }
+.grid div { display: grid; place-items: center; font-size: 22px; border: 1px solid var(--ink); border-width: 0 1px 1px 0; }
+.grid .target { background: var(--shade); font-weight: bold; color: var(--accent); }
+.choices { display: flex; flex-direction: column; }
+.choices > * { width: 56px; height: 48px; display: grid; place-items: center; font-size: 20px; border: 1px solid var(--ink); margin-top: -1px; padding: 0; }
+.choices .picked, .choices .picked:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.choices .right { background: var(--good); color: #fff; }
+.choices .wrong { background: var(--bad); color: #fff; }
+
+footer { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 2px solid var(--ink); padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; }
+footer nav { display: flex; flex-wrap: wrap; }
+footer nav button { width: 34px; padding: 5px 0; margin: 0 -1px -1px 0; font-size: 13px; }
+footer nav button.done { background: var(--shade); font-weight: bold; }
+footer nav button.flagged { box-shadow: inset 0 -5px 0 var(--accent); }
+footer nav button.current, footer nav button.current:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.moves { display: flex; flex-wrap: wrap; gap: 8px; }
+dialog { border: 2px solid var(--ink); max-width: 420px; }
+
+.score { font-size: 40px; font-weight: bold; margin: 0; }
+.miss td:nth-child(2) { color: var(--bad); font-weight: bold; }
+.slow { color: var(--bad); }
+article { border-top: 2px solid var(--ink); margin-top: 32px; scroll-margin-top: 80px; }
+article h2 { margin-top: 14px; }
+span.right { color: var(--good); }
+span.wrong { color: var(--bad); }
+.entries .right { color: var(--good); }
+.entries .wrong { color: var(--bad); }
+.bar span.right { color: #fff; }
+.step { display: flex; gap: 14px; align-items: flex-start; }
+.step p { margin: 3px 0 10px; }
+.icon { width: 30px; height: 30px; flex: none; }
+
+@media (max-width: 760px) {
+  .page { padding: 14px; }
+  .page.task { padding-bottom: 260px; }
+  .figures { gap: 5px; }
+  .option { padding: 1px; }
+  .equations { gap: 24px; }
+  table { font-size: 13px; }
+}
