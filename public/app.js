@@ -1,6 +1,7 @@
 import { SECTIONS, MINUTES, PER_SECTION, makeSection } from './gen/index.js';
 import { question, solution } from './render.js';
 import { mark, weakRules } from './score.js';
+import { listAttempts, getAttempt, saveAttempt, whereSaved } from './store.js';
 
 const app = document.getElementById('app');
 const SESSION = 'dmat-session', PENDING = 'dmat-unsaved', SETTINGS = 'dmat-settings';
@@ -39,19 +40,13 @@ let ticker = null;
 const header = (title, sub, right = '') =>
   `<header><div class="bar"><strong>dMAT Core practice</strong><span>${title}</span><span class="right">${right}</span></div><div class="subbar">${sub}</div></header>`;
 
-async function fetchAttempts() {
-  const response = await fetch('/api/attempts');
-  if (!response.ok) throw new Error('Could not read saved attempts');
-  return response.json();
-}
-
 // ---------- home ----------
 async function home() {
   stopTicker();
   session = null;
   await flush();
   let history = [], failed = '';
-  try { history = await fetchAttempts(); } catch { failed = 'The server is not reachable, so history is unavailable. Run “npm start”.'; }
+  try { history = await listAttempts(); } catch { failed = 'Saved attempts could not be read, so history is unavailable.'; }
   const running = load(SESSION, null);
   const takenSet = (section) =>
     history.filter((a) => a.section === section && a.date === settings.date && a.level === settings.level);
@@ -81,7 +76,7 @@ async function home() {
   app.innerHTML = `${header('Core Module', 'Daily set')}
     <div class="page">
       ${failed ? `<p class="warning">${failed}</p>` : ''}
-      ${load(PENDING, []).length ? '<p class="warning">Some results are not saved to disk yet. They will be saved when the server is reachable.</p>' : ''}
+      ${load(PENDING, []).length ? '<p class="warning">Some results are not saved yet. The app will try again the next time this page opens.</p>' : ''}
       ${running ? `<p class="warning">A ${SECTIONS[running.section].title} section is still running. <button data-resume>Resume</button></p>` : ''}
       <div class="controls">
         <label>Set of <input type="date" id="date" value="${settings.date}" max="${today()}"></label>
@@ -92,6 +87,7 @@ async function home() {
       <table class="sections"><tr><th>Section</th><th>Tasks</th><th>Time</th><th>First score</th><th></th></tr>${rows}</table>
       <h2>Weak rule types</h2>${weakTable}
       <h2>Past attempts</h2>${past}
+      <p class="note">Attempts are saved ${whereSaved}. Unofficial practice tool, not affiliated with g.a.s.t.</p>
     </div>`;
 
   app.querySelector('#date').onchange = (e) => { settings.date = e.target.value || today(); home(); };
@@ -279,15 +275,12 @@ async function finish() {
   await flush();
 }
 
-// Send anything not yet written to disk.
+// Save anything that has not been stored yet.
 async function flush() {
   const left = [];
   for (const attempt of load(PENDING, [])) {
     try {
-      const response = await fetch('/api/attempts', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(attempt),
-      });
-      if (!response.ok) left.push(attempt);
+      await saveAttempt(attempt);
     } catch {
       left.push(attempt);
     }
@@ -297,8 +290,7 @@ async function flush() {
 
 // ---------- results ----------
 async function review(id) {
-  const response = await fetch(`/api/attempts/${id}`);
-  if (response.ok) showResults(await response.json());
+  showResults(await getAttempt(id));
 }
 
 function showResults(a) {
