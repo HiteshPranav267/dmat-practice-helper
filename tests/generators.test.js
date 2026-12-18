@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeQuestion, makeSection, PER_SECTION } from '../public/gen/index.js';
+import { makeQuestion, makeSection, levelFor, PER_SECTION } from '../public/gen/index.js';
 import { solveFigures, sameFrame } from '../public/gen/solve-figures.js';
 import { solveEquations } from '../public/gen/solve-equations.js';
 import { forced, possibleLetters } from '../public/gen/solve-latin.js';
@@ -122,5 +122,24 @@ test('the same date gives the same set, another date a different one', () => {
     assert.equal(a.length, PER_SECTION);
     assert.deepEqual(a, makeSection('2027-01-01', section, 'extreme'));
     assert.notDeepEqual(a, makeSection('2027-01-02', section, 'extreme'));
+  }
+});
+
+test('progressive sets climb from low to extreme', () => {
+  const ramp = [...Array(4).fill('low'), ...Array(5).fill('medium'), ...Array(6).fill('high'), ...Array(5).fill('extreme')];
+  assert.deepEqual(ramp.map((_, i) => levelFor('progressive', i)), ramp);
+  for (const date of ['2027-01-01', '2027-01-02', '2027-01-03']) {
+    const figures = makeSection(date, 'figures', 'progressive');
+    assert.deepEqual(figures.map((q) => q.level), ramp);
+    for (const q of figures) {
+      const solved = solveFigures(q.frames);
+      q.options.forEach((column, c) => assert.ok(sameFrame(column[q.answer[c]], solved[c])));
+    }
+    for (const q of makeSection(date, 'equations', 'progressive')) {
+      assert.deepEqual(solveEquations(q.equations), [q.answer]);
+    }
+    for (const q of makeSection(date, 'latin', 'progressive')) {
+      assert.deepEqual(possibleLetters(q.grid, q.target), [q.answer + 1]);
+    }
   }
 });

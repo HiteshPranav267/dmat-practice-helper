@@ -49,6 +49,8 @@ Low, Medium and High follow the sample exercises in the official preparation mat
 | High | 4 symbols, x+1 rules | 4 letters, chained | 3 or more fields |
 | Extreme | 5 symbols, two identical | 5 letters, products and squares, no free value | 4 or more fields |
 
+Progressive mixes the four in order within one section: tasks 1–4 are Low, 5–9 Medium, 10–15 High and 16–20 Extreme.
+
 Extreme is a judgement call built on second-hand reports, not on any official statement about the exam.
 
 ## How questions are checked

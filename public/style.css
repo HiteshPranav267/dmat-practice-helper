@@ -86,7 +86,7 @@ footer nav button.current, footer nav button.current:hover:not(:disabled) { back
 dialog { border: 2px solid var(--ink); max-width: 420px; }
 
 .score { font-size: 40px; font-weight: bold; margin: 0; }
-.miss td:nth-child(2) { color: var(--bad); font-weight: bold; }
+.miss td:nth-child(3) { color: var(--bad); font-weight: bold; }
 .slow { color: var(--bad); }
 article { border-top: 2px solid var(--ink); margin-top: 32px; scroll-margin-top: 80px; }
 article h2 { margin-top: 14px; }

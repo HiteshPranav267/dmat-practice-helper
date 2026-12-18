@@ -5,7 +5,7 @@ import { listAttempts, getAttempt, saveAttempt, whereSaved } from './store.js';
 
 const app = document.getElementById('app');
 const SESSION = 'dmat-session', PENDING = 'dmat-unsaved', SETTINGS = 'dmat-settings';
-const LEVEL_NAMES = { low: 'Low', medium: 'Medium', high: 'High', extreme: 'Extreme' };
+const LEVEL_NAMES = { low: 'Low', medium: 'Medium', high: 'High', extreme: 'Extreme', progressive: 'Progressive' };
 
 const INSTRUCTIONS = {
   figures: [
@@ -83,7 +83,7 @@ async function home() {
         <label>Difficulty <select id="level">${Object.entries(LEVEL_NAMES).map(([k, v]) => `<option value="${k}" ${k === settings.level ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
         <span>No calculator. No notes.</span>
       </div>
-      <p class="note">Low, Medium and High follow the official sample exercises. Extreme goes beyond them.</p>
+      <p class="note">Low, Medium and High follow the official sample exercises. Extreme goes beyond them. Progressive climbs from Low to Extreme over the 20 tasks.</p>
       <table class="sections"><tr><th>Section</th><th>Tasks</th><th>Time</th><th>First score</th><th></th></tr>${rows}</table>
       <h2>Weak rule types</h2>${weakTable}
       <h2>Past attempts</h2>${past}
@@ -300,12 +300,12 @@ function showResults(a) {
       <p class="score">${a.score} of ${a.total}</p>
       <p>${clock(a.seconds)} used. Set of ${a.date}, ${LEVEL_NAMES[a.level].toLowerCase()} difficulty. The exam pace is 75 s per task.</p>
       <p><button class="primary" id="home">Back to sections</button></p>
-      <table><tr><th>Task</th><th>Result</th><th>Time</th><th>Rule types</th></tr>${a.results.map((r, i) => `
-        <tr class="${r.correct ? '' : 'miss'}"><td><button class="link" data-jump="t${i + 1}">${i + 1}</button></td><td>${verdict(r)}</td>
+      <table><tr><th>Task</th><th>Level</th><th>Result</th><th>Time</th><th>Rule types</th></tr>${a.results.map((r, i) => `
+        <tr class="${r.correct ? '' : 'miss'}"><td><button class="link" data-jump="t${i + 1}">${i + 1}</button></td><td>${LEVEL_NAMES[a.questions[i].level ?? a.level]}</td><td>${verdict(r)}</td>
         <td class="${r.seconds > 75 ? 'slow' : ''}">${Math.round(r.seconds)} s</td><td>${r.tags.join(', ')}</td></tr>`).join('')}</table>
       ${a.questions.map((q, i) => `
         <article id="t${i + 1}">
-          <h2>Task ${i + 1} <span class="${a.results[i].correct ? 'right' : 'wrong'}">${verdict(a.results[i])}</span></h2>
+          <h2>Task ${i + 1}${a.level === 'progressive' ? ` (${LEVEL_NAMES[q.level].toLowerCase()})` : ''} <span class="${a.results[i].correct ? 'right' : 'wrong'}">${verdict(a.results[i])}</span></h2>
           ${question(q, a.responses[i], true)}
           <h3>Worked solution</h3>${solution(q)}
         </article>`).join('')}
