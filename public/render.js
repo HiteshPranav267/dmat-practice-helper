@@ -1,6 +1,7 @@
 // Draws the four task types. Returns HTML strings.
 import { showEquation } from './gen/equations.js';
 import { LETTERS } from './gen/solve-latin.js';
+import { explainLatin } from './gen/explain-latin.js';
 
 const FILL = { black: '#111', white: '#fff', yellow: '#f0e442', pink: '#cc79a7', orange: '#d55e00', green: '#009e73' };
 
@@ -110,7 +111,26 @@ function general(q, response, review) {
 const VIEWS = { figures, equations, latin, general };
 export const question = (q, response, review = false) => VIEWS[q.type](q, response, review);
 
-export function solution(q) {
+// Small grid for one step: the new letter, the letters that decide it, and the fields that are ruled out.
+function stepGrid(q, s) {
+  const cells = s.grid.map((v, i) => {
+    const classes = [i === s.cell && 'new', s.used.includes(i) && 'used', s.found.includes(i) && 'found'].filter(Boolean).join(' ');
+    return `<div class="${classes}">${v ? LETTERS[v - 1] : s.blocked.includes(i) ? '<span class="out">×</span>' : i === q.target ? '?' : ''}</div>`;
+  });
+  const numbers = [1, 2, 3, 4, 5].map((n) => `<b>${n}</b>`);
+  return `<div class="mini" aria-hidden="true"><b></b>${numbers.join('')}${numbers.map((n, r) => n + cells.slice(r * 5, r * 5 + 5).join('')).join('')}</div>`;
+}
+
+function latinSolution(q, response) {
+  const { intro, steps, wrong } = explainLatin(q, response);
+  return `<p>${intro}</p>
+    <p class="note key"><span><i class="new"></i>field filled in this step</span><span><i class="used"></i>letters that decide it</span><span><i class="found">A</i>worked out earlier</span><span><i class="out">×</i>the letter can't go here</span></p>
+    <ol class="walk">${steps.map((s, n) => `<li>${stepGrid(q, s)}<div><h4>${steps.length > 1 ? `Step ${n + 1}: ` : ''}${s.title}</h4>${s.lines.map((l) => `<p>${l}</p>`).join('')}</div></li>`).join('')}</ol>
+    ${wrong ? `<p>${wrong}</p>` : ''}`;
+}
+
+export function solution(q, response) {
+  if (q.type === 'latin') return latinSolution(q, response);
   if (q.type === 'figures') {
     return q.solution.map((s) => `<div class="step">${icon(s.symbol)}<p>${s.lines.join(' ')}</p></div>`).join('');
   }

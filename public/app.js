@@ -335,7 +335,7 @@ function showResults(a) {
         <article id="t${i + 1}">
           <h2>Task ${i + 1}${a.level === 'progressive' ? ` (${LEVEL_NAMES[q.level].toLowerCase()})` : ''} <span class="${a.results[i].correct ? 'right' : 'wrong'}">${verdict(a.results[i])}</span></h2>
           ${question(q, a.responses[i], true)}
-          <h3>Worked solution</h3>${solution(q)}
+          <h3>Worked solution</h3>${solution(q, a.responses[i])}
         </article>`).join('')}
     </div>`;
   app.querySelector('#home').onclick = home;

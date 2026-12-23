@@ -77,6 +77,23 @@ figcaption, .answers p { text-align: center; font-size: 13px; color: var(--muted
 .choices .right { background: var(--good); color: #fff; }
 .choices .wrong { background: var(--bad); color: #fff; }
 
+/* Worked solution of a Latin square: one small grid per step. */
+.walk { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(410px, 1fr)); gap: 24px 36px; }
+.walk li { display: flex; gap: 18px; align-items: flex-start; }
+.walk h4 { font-size: 15px; margin: 18px 0 6px; }
+.walk p { margin: 0 0 6px; font-size: 15px; }
+.mini { display: grid; grid-template-columns: 18px repeat(5, 29px); grid-template-rows: 18px repeat(5, 29px); flex: none; }
+.mini > * { display: grid; place-items: center; font-size: 15px; }
+.mini > b { font-size: 12px; font-weight: normal; color: var(--muted); }
+.mini > div { outline: 1px solid var(--ink); margin: 0 1px 1px 0; }
+.mini .found, .key .found { color: var(--accent); font-weight: bold; }
+.mini .used, .key .used { background: #f6d96b; }
+.mini .new, .key .new { background: var(--accent); color: #fff; font-weight: bold; }
+.mini .out { color: var(--bad); font-size: 18px; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.key i { display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1px solid var(--ink); margin-right: 6px; font-style: normal; font-size: 13px; vertical-align: -3px; }
+.key .out { color: var(--bad); }
+
 /* General Academic Module: text on the left, question on the right. */
 .page.wide { max-width: 1240px; }
 .general { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; }
@@ -137,6 +154,7 @@ span.wrong { color: var(--bad); }
   .figures { gap: 5px; }
   .option { padding: 1px; }
   .equations { gap: 24px; }
+  .walk { grid-template-columns: minmax(0, 1fr); }
   .general { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   footer nav { flex-wrap: nowrap; overflow-x: auto; }
   footer nav button { flex: none; }

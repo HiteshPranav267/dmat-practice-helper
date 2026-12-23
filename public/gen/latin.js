@@ -1,14 +1,8 @@
-import { LETTERS, shortestChain, possibleLetters } from './solve-latin.js';
+import { shortestChain, possibleLetters } from './solve-latin.js';
 
 // helpers = number of other fields that must be filled in your head first.
 export const HELPERS = { low: [0, 0], medium: [1, 2], high: [3, 6], extreme: [4, 8] };
 const GIVENS = { low: [9, 13], medium: [9, 12], high: [8, 12], extreme: [8, 11] };
-
-const cellName = (i) => `row ${Math.floor(i / 5) + 1}, column ${(i % 5) + 1}`;
-const reason = (s) =>
-  s.how === 'only'
-    ? 'the other four letters are already in its row or column'
-    : `no other empty field in its ${s.how} can take it`;
 
 function attempt(rng, level) {
   const order = [0, 1, 2, 3, 4];
@@ -50,9 +44,7 @@ export function makeLatin(rng, level) {
       answer: q.value - 1,
       tags,
       steps: helpers + 1,
-      chain: q.chain,
-      solution: q.chain.map((s, n) =>
-        `${n === q.chain.length - 1 ? 'Question mark' : `Fill ${cellName(s.cell)}`}: ${LETTERS[s.value - 1]}, because ${reason(s)}.`),
+      chain: q.chain, // the worked solution is written from this, see explain-latin.js
     };
   }
 }

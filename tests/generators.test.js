@@ -5,6 +5,7 @@ import { solveFigures, sameFrame } from '../public/gen/solve-figures.js';
 import { solveEquations } from '../public/gen/solve-equations.js';
 import { forced, possibleLetters } from '../public/gen/solve-latin.js';
 import { HELPERS } from '../public/gen/latin.js';
+import { explainLatin } from '../public/gen/explain-latin.js';
 import { LEVELS } from '../public/gen/figures.js';
 
 // 1,000 per section at the default level, plus 200 for each other level.
@@ -92,6 +93,36 @@ function allSquares() {
   return squares;
 }
 
+// The highlighted letters of every step must really prove it.
+function checkExplanation(q) {
+  const row = (i) => Math.floor(i / 5), col = (i) => i % 5;
+  const meets = (i, j) => i !== j && (row(i) === row(j) || col(i) === col(j));
+  for (let pick = 0; pick < 5; pick++) {
+    const { steps, wrong } = explainLatin(q, pick);
+    assert.equal(wrong === '', pick === q.answer);
+    assert.equal(steps.length, q.chain.length);
+    const text = steps.flatMap((s) => [s.title, ...s.lines]).join(' ') + wrong;
+    assert.ok(!/undefined|NaN| {2}/.test(text), text);
+  }
+  const before = [...q.grid];
+  explainLatin(q).steps.forEach((s, n) => {
+    const { cell, value, how } = q.chain[n];
+    assert.ok(s.used.every((i) => before[i]), 'a highlighted field is still empty');
+    if (how === 'only') {
+      assert.ok(s.used.every((i) => meets(i, cell)));
+      assert.deepEqual(s.used.map((i) => before[i]).sort(), [1, 2, 3, 4, 5].filter((v) => v !== value));
+    } else {
+      const line = how === 'row' ? row : col;
+      const rivals = before.flatMap((v, i) => (!v && i !== cell && line(i) === line(cell) ? [i] : []));
+      assert.deepEqual(s.blocked, rivals);
+      assert.ok(rivals.every((i) => s.used.some((j) => before[j] === value && meets(i, j))));
+      assert.ok(s.used.every((j) => before[j] === value));
+    }
+    before[cell] = value;
+    assert.deepEqual(s.grid, before);
+  });
+}
+
 test('latin squares: one possible letter, reachable step by step', () => {
   const squares = allSquares();
   assert.equal(squares.length, 161280);
@@ -111,6 +142,7 @@ test('latin squares: one possible letter, reachable step by step', () => {
       grid[step.cell] = step.value;
     }
     assert.equal(grid[q.target], q.answer + 1);
+    checkExplanation(q);
     const helpers = q.chain.length - 1;
     assert.ok(helpers >= HELPERS[level][0] && helpers <= HELPERS[level][1]);
   });

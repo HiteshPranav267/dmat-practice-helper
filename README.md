@@ -96,7 +96,7 @@ public/app.js        screens and timer
 public/render.js     draws matrices, equations and grids
 public/score.js      marking and weak rule types
 public/store.js      saves attempts: files locally, browser storage online
-public/gen/          generators and solvers, one pair per Core section
+public/gen/          generators and solvers, one pair per Core section, and the Latin square explanations
 public/gen/general/  texts and questions of the General Academic Module
 tests/               validity and uniqueness tests
 ```
