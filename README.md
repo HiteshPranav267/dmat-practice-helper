@@ -49,7 +49,7 @@ You read a text and answer six or seven questions on it, each with four options.
 
 The official material gives the 90 minutes, and the dMAT website says about 60 questions. The number of texts is an estimate based on the official samples, which have six to eight questions per text.
 
-There are 18 texts with 8 or 9 questions each, all written for this app. Short sets go through all of them in six days and full modules in two. The numbers in most calculations change with the date, but the texts and the other questions come back, so treat a second round as revision and not as a fresh score.
+There are 117 texts with 7 to 9 questions each, all written for this app. 72 of them make up 24 different short sets and the other 45 make up 5 different full modules, so no text appears in two sets. The date decides which one you get, and the home page shows its number. After 24 days (short) or 5 days (full) the series starts again. The numbers in most calculations change with the date, but the texts and the other questions stay the same, so treat a second round as revision and not as a fresh score.
 
 ## Difficulty of the Core Module
 
@@ -74,7 +74,7 @@ Each Core Module generator is paired with a separate solver that only sees what 
 - Equations: a search over all values from 1 to 20 finds exactly one solution.
 - Latin Squares: every way of completing the grid puts the same letter at the question mark, and it can be reached one forced field at a time.
 
-- General Academic Module: every calculation is worked out a second time in the tests by counting, simulating or trying out values. The questions without numbers can't be checked like that, so please open an issue if one looks wrong.
+- General Academic Module: every calculation with changing numbers is worked out a second time in the tests, mostly by counting, simulating or trying out values. Questions with fixed wording can't be checked like that, so please open an issue if one looks wrong.
 
 ```
 npm test

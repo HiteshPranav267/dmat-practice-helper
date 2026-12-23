@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeRng } from '../public/gen/rng.js';
 import { makeSection, SECTIONS } from '../public/gen/index.js';
-import { TOPICS, STRANDS, build, pickTopics } from '../public/gen/general/index.js';
+import { TOPICS, STRANDS, MODULES, SHORT_SETS, build, pickTopics, setNumber } from '../public/gen/general/index.js';
 import { mark } from '../public/score.js';
+import { CASES } from './general.checks.js';
 
 const close = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) < eps, `${a} is not ${b}`);
 const upTo = (n) => Array.from({ length: n }, (_, i) => i);
@@ -117,24 +118,30 @@ test('general: every question has four different options and a verified answer',
   const used = new Set();
   for (const topic of TOPICS) {
     topic.questions.forEach((template, n) => {
-      const rounds = typeof template === 'function' ? 400 : 3;
+      // Questions with a list of possible numbers are tried with every one of them.
+      const all = template.all?.();
+      const rounds = all ? all.length * 5 : typeof template === 'function' ? 400 : 3;
       for (let i = 0; i < rounds; i++) {
-        const q = build(makeRng(`${topic.id}|${n}|${i}`), template);
+        const q = build(makeRng(`${topic.id}|${n}|${i}`), all ? all[i % all.length] : template);
         const where = `${topic.id} question ${n + 1}: ${q.options.join(' | ')}`;
         assert.equal(q.options.length, 4, where);
         assert.equal(new Set(q.options).size, 4, where);
         assert.ok(q.answer >= 0 && q.answer < 4, where);
         assert.ok(q.why && q.skill, where);
-        assert.ok(!/undefined|NaN|\[object|Infinity|\d\.\d{7}/.test(`${q.ask}${q.options}${q.why}`), `${where} ${q.ask} ${q.why}`);
+        assert.ok(!/undefined|NaN|\[object|Infinity|\d\.\d{7}/.test(`${q.ask} ${q.options} ${q.why}`), `${where} ${q.ask} ${q.why}`);
         if (q.data?.check) {
           used.add(q.data.check);
-          if (WORDS[q.data.check]) WORDS[q.data.check](q.data);
+          if (all) {
+            assert.ok(CASES[q.data.check], `${where} has no check`);
+            const again = CASES[q.data.check](...q.data.values);
+            assert.ok(Math.abs(again - q.data.value) <= 1e-6 * Math.max(1, Math.abs(again)), `${where} ${q.ask} gives ${again}, not ${q.data.value}`);
+          } else if (WORDS[q.data.check]) WORDS[q.data.check](q.data);
           else close(CHECKS[q.data.check](q.data), q.data.value);
         } else assert.equal(q.data?.value, undefined, `${where} has no check`);
       }
     });
   }
-  assert.deepEqual([...used].sort(), [...Object.keys(CHECKS), ...Object.keys(WORDS)].sort());
+  assert.deepEqual([...used].sort(), [...Object.keys(CHECKS), ...Object.keys(WORDS), ...Object.keys(CASES)].sort());
 });
 
 test('general: sets have the right size and mix, and are the same every time', () => {
@@ -150,17 +157,35 @@ test('general: sets have the right size and mix, and are the same every time', (
   }
 });
 
-test('general: no text repeats until all have been used', () => {
-  const start = Date.parse('2026-12-01T00:00:00Z');
-  for (const perStrand of [1, 3]) {
-    const days = STRANDS[0].length / perStrand;
-    const byCycle = new Map();
-    for (let i = 0; i < 60; i++) {
-      const ms = start + i * 864e5, cycle = Math.floor(ms / 864e5 / days);
-      const ids = pickTopics(new Date(ms).toISOString().slice(0, 10), perStrand).map((t) => t.id);
-      byCycle.set(cycle, [...(byCycle.get(cycle) ?? []), ...ids]);
+test('general: all texts are different and every strand has the same number', () => {
+  assert.equal(new Set(TOPICS.map((t) => t.id)).size, TOPICS.length);
+  assert.equal(new Set(TOPICS.map((t) => t.title)).size, TOPICS.length);
+  assert.ok(STRANDS.every((s) => s.length === STRANDS[0].length));
+  for (const t of TOPICS) {
+    assert.ok(t.questions.length >= 7, t.id);
+    assert.ok(t.area && t.title && !/undefined|NaN|\[object/.test(t.text), t.id);
+  }
+});
+
+test('general: no text comes back until all sets of a kind have been used', () => {
+  const seen = {};
+  for (const [perStrand, count] of [[1, SHORT_SETS], [3, MODULES]]) {
+    for (const start of ['2026-12-01', '2026-12-24', '2027-03-05']) {
+      const dates = Array.from({ length: count }, (_, i) => new Date(Date.parse(`${start}T00:00:00Z`) + i * 864e5).toISOString().slice(0, 10));
+      const ids = dates.flatMap((d) => pickTopics(d, perStrand).map((t) => t.id));
+      assert.equal(new Set(ids).size, count * perStrand * 3);
+      assert.deepEqual(dates.map((d) => setNumber(d, perStrand)).sort((a, b) => a - b), Array.from({ length: count }, (_, i) => i));
+      seen[perStrand] = ids;
     }
-    for (const ids of [...byCycle.values()].slice(1, -1)) assert.equal(new Set(ids).size, TOPICS.length);
+  }
+  assert.equal(new Set([...seen[1], ...seen[3]]).size, TOPICS.length); // the two kinds share no text
+  assert.equal(setNumber('2026-12-24', 1), 0);
+});
+
+test('general: a full module covers at least six areas', () => {
+  for (let i = 0; i < MODULES; i++) {
+    const areas = new Set(pickTopics(`2026-12-${24 + i}`, 3).map((t) => t.area));
+    assert.ok(areas.size >= 6, `module ${i + 1}: ${[...areas]}`);
   }
 });
 

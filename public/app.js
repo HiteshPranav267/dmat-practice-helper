@@ -65,7 +65,7 @@ async function home() {
     history.filter((a) => a.section === section && a.date === settings.date && a.level === levelOf(section));
   const rows = (module) => Object.entries(SECTIONS).filter(([, s]) => s.module === module).map(([key, section]) => {
     const first = takenSet(key).at(-1);
-    return `<tr><th>${section.title}</th><td>${section.tasks}</td><td>${section.minutes} min</td>
+    return `<tr><th>${section.title}${section.which ? `<br><small>${section.which(settings.date)}</small>` : ''}</th><td>${section.tasks}</td><td>${section.minutes} min</td>
       <td>${first ? `${first.score}/${first.total}` : '–'}</td>
       <td class="actions">${first ? `<button data-review="${first.id}">Solutions</button>` : ''}
       <button class="primary" data-start="${key}">${first ? 'Retake' : 'Start'}</button></td></tr>`;
@@ -102,7 +102,7 @@ async function home() {
       <p class="note">Low, Medium and High follow the official sample exercises. Extreme goes beyond them. Progressive climbs from Low to Extreme over the 20 tasks.</p>
       <table class="sections"><tr><th>Section</th><th>Tasks</th><th>Time</th><th>First score</th><th></th></tr>${rows('core')}</table>
       <h2>General Academic Module</h2>
-      <p class="note">Texts from mathematics, science, engineering, business, economics and the humanities, with questions on each. The exam has about 60 questions in 90 minutes. Short sets go through all 18 texts in six days, full modules in two.</p>
+      <p class="note">Texts from mathematics, science, engineering, business, economics and the humanities, with questions on each. The exam has about 60 questions in 90 minutes. There are 24 different short sets and 5 different full modules, and no text appears in two of them. The date decides which one you get, so pick an earlier date to do another one today.</p>
       <table class="sections"><tr><th>Section</th><th>Tasks</th><th>Time</th><th>First score</th><th></th></tr>${rows('general')}</table>
       <h2>Weak areas</h2>${weakTable}
       <h2>Past attempts</h2>${past}

@@ -22,9 +22,12 @@ export const percent = (n) => `${plain(n)}%`;
 const OPEN = '\uE000', CLOSE = '\uE001'; // mark parts that already are MathML
 const tagged = (html) => OPEN + html + CLOSE;
 const row = (text) =>
-  `<mrow>${String(text).replace(/\uE000([^\uE001]*)\uE001|\s+|\d+(?:[.,]\d+)*|[A-Za-zα-ωΔ]+|./g, (m, done) => {
+  `<mrow>${String(text).replace(/\uE000([^\uE001]*)\uE001|[A-Za-z]{2,}(?: [A-Za-z]{2,})+|\s+|\d+(?:[.,]\d+)*|[A-Za-zα-ωΔ]+|./g, (m, done, at, all) => {
     if (done !== undefined) return done;
-    if (/^\s/.test(m)) return '';
+    if (/ [A-Za-z]/.test(m)) return `<mtext>${m}</mtext>`; // several words
+    // A gap next to a word such as sin or mod; elsewhere the browser sets the spacing.
+    if (/^\s/.test(m)) return /[A-Za-z]{2}$/.test(all.slice(0, at)) && /^\s+[A-Za-zα-ω]/.test(all.slice(at)) || /[A-Za-z]$/.test(all.slice(0, at)) && /^\s+[A-Za-z]{2}/.test(all.slice(at)) ? '<mspace width="0.25em"></mspace>' : '';
+    if (m === '|') return '<mo stretchy="false" lspace="0.1em" rspace="0.1em">|</mo>';
     if (/^\d/.test(m)) return `<mn>${m}</mn>`;
     if (/^[A-Za-zα-ωΔ]/.test(m)) return `<mi>${m}</mi>`;
     return `<mo>${m}</mo>`;
@@ -69,3 +72,18 @@ export function plot(caption, alt, { x, y, lines, guides = [] }) {
   parts.push(`<text transform="translate(13 ${(top + H - bottom) / 2}) rotate(-90)" text-anchor="middle">${y.label}</text>`);
   return drawing(caption, alt, W, H, parts.join(''));
 }
+
+// ---------- short forms for whole texts ----------
+export const topic = (id, area, title, parts, questions) => ({ id, area, title, text: paragraphs(...parts), questions });
+
+// Numbers that need more than one decimal place.
+export const exact = (n) => String(+n.toFixed(4)).replace('-', '−');
+
+// A calculation with a list of possible values. `make` returns [question, result, typical slips, explanation, format].
+export const calc = (id, skill, cases, make) => {
+  const one = (values) => {
+    const [ask, value, slips, why, show = plain] = make(...values);
+    return number(skill, ask, value, slips, show, why, { check: id, values });
+  };
+  return Object.assign((rng) => one(rng.pick(cases)), { all: () => cases.map(one) });
+};
