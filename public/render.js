@@ -1,4 +1,4 @@
-// Draws the three task types. Returns HTML strings.
+// Draws the four task types. Returns HTML strings.
 import { showEquation } from './gen/equations.js';
 import { LETTERS } from './gen/solve-latin.js';
 
@@ -89,12 +89,31 @@ function latin(q, response, review) {
   return `<div class="latin"><div class="grid">${cells.join('')}</div><div class="choices">${choices.join('')}</div></div>`;
 }
 
-const VIEWS = { figures, equations, latin };
+function general(q, response, review) {
+  const passage = `<h2>${q.title}</h2>${q.text}`;
+  const options = q.options.map((option, i) => {
+    const classes = ['choice'];
+    let note = '';
+    if (response === i) classes.push('picked');
+    if (review && q.answer === i) { classes.push('right'); note = response === i ? 'your pick, correct' : 'correct'; }
+    else if (review && response === i) { classes.push('wrong'); note = 'your pick'; }
+    const tag = review ? 'div' : 'button';
+    return `<${tag} class="${classes.join(' ')}" ${review ? '' : `data-pick="${i}" aria-pressed="${response === i}"`}>
+      <b>${'abcd'[i]})</b><span>${option}</span>${note ? `<em>${note}</em>` : ''}</${tag}>`;
+  }).join('');
+  const task = `<div class="ask">${q.ask}</div><div class="options">${options}</div>`;
+  return review
+    ? `<details class="passage"><summary>Text: ${q.title}</summary>${q.text}</details>${task}`
+    : `<div class="general"><section class="passage" data-topic="${q.topic}" tabindex="0" aria-label="Text">${passage}</section><section>${task}</section></div>`;
+}
+
+const VIEWS = { figures, equations, latin, general };
 export const question = (q, response, review = false) => VIEWS[q.type](q, response, review);
 
 export function solution(q) {
   if (q.type === 'figures') {
     return q.solution.map((s) => `<div class="step">${icon(s.symbol)}<p>${s.lines.join(' ')}</p></div>`).join('');
   }
+  if (q.type === 'general') return `<p>${q.solution[0]}</p>`;
   return `<ol>${q.solution.map((line) => `<li>${line}</li>`).join('')}</ol>`;
 }

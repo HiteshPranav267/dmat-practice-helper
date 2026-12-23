@@ -2,14 +2,20 @@ import { makeRng } from './rng.js';
 import { makeFigures } from './figures.js';
 import { makeEquations } from './equations.js';
 import { makeLatin } from './latin.js';
+import { makeGeneral } from './general/index.js';
 
-export const SECTIONS = {
-  figures: { title: 'Figure Sequences', make: makeFigures },
-  equations: { title: 'Mathematical Equations', make: makeEquations },
-  latin: { title: 'Latin Squares', make: makeLatin },
-};
 export const PER_SECTION = 20;
 export const MINUTES = 25;
+const core = { module: 'core', tasks: PER_SECTION, minutes: MINUTES };
+
+// The general module has one mixed level. `set` builds all its tasks at once, because they share texts.
+export const SECTIONS = {
+  figures: { ...core, title: 'Figure Sequences', make: makeFigures },
+  equations: { ...core, title: 'Mathematical Equations', make: makeEquations },
+  latin: { ...core, title: 'Latin Squares', make: makeLatin },
+  generalShort: { module: 'general', tasks: 20, minutes: 30, title: 'Short set (3 texts)', set: (date) => makeGeneral(date, 1) },
+  general: { module: 'general', tasks: 60, minutes: 90, title: 'Full module (9 texts)', set: (date) => makeGeneral(date, 3) },
+};
 
 // Progressive: tasks 1-4 low, 5-9 medium, 10-15 high, 16-20 extreme.
 export const levelFor = (level, index) =>
@@ -22,4 +28,4 @@ export function makeQuestion(date, section, level, index) {
 }
 
 export const makeSection = (date, section, level) =>
-  Array.from({ length: PER_SECTION }, (_, i) => makeQuestion(date, section, level, i));
+  SECTIONS[section].set?.(date) ?? Array.from({ length: PER_SECTION }, (_, i) => makeQuestion(date, section, level, i));

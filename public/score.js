@@ -22,10 +22,11 @@ export function mark(q, response) {
 export function weakRules(attempts) {
   const rules = new Map();
   for (const attempt of attempts.filter((a) => !a.retake)) {
+    const section = attempt.section === 'generalShort' ? 'general' : attempt.section;
     for (const r of attempt.results) {
       for (const tag of r.tags) {
-        const key = `${attempt.section}|${tag}`;
-        const row = rules.get(key) ?? { section: attempt.section, tag, asked: 0, missed: 0, seconds: 0 };
+        const key = `${section}|${tag}`;
+        const row = rules.get(key) ?? { section, tag, asked: 0, missed: 0, seconds: 0 };
         row.asked++;
         row.seconds += r.seconds;
         if (r.missed.includes(tag)) row.missed++;
