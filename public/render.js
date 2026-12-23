@@ -129,6 +129,33 @@ function latinSolution(q, response) {
     ${wrong ? `<p>${wrong}</p>` : ''}`;
 }
 
+// Hints from vague to concrete. None of them gives the final answer away.
+export function hints(q) {
+  if (q.type === 'equations') return q.solution.slice(0, -1).map((line) => `<p>${line}</p>`);
+  if (q.type === 'latin') {
+    const { intro, steps } = explainLatin(q);
+    const place = (i) => [Math.floor(i / 5) + 1, (i % 5) + 1];
+    const look = (n) => {
+      const { cell, how } = q.chain[n], [r, c] = place(cell);
+      const spot = cell === q.target ? `the question mark (row ${r}, column ${c})` : `row ${r}, column ${c}`;
+      if (how === 'only') return `<p>Look at ${spot}. Which letters are already in its row and in its column?</p>`;
+      return `<p>Look at ${cell === q.target ? `${how} ${how === 'row' ? r : c}, where the question mark is` : `${how} ${how === 'row' ? r : c}`}. Take the letters it still needs one by one: one of them fits into only one field.</p>`;
+    };
+    return steps.map((_, n) => {
+      if (!n) return `<p>${intro}</p>${look(0)}`;
+      const s = steps[n - 1];
+      return `<div class="walk"><div class="row">${stepGrid(q, s)}<div><h4>${s.title}</h4>${s.lines.map((l) => `<p>${l}</p>`).join('')}</div></div></div>${look(n)}`;
+    });
+  }
+  // Figures: which symbols the options disagree on, then one rule at a time, those symbols first.
+  const differ = q.solution.map((_, i) => q.options.some((column) =>
+    column.some((f) => ['pos', 'rot', 'color'].some((k) => f[i][k] !== column[0][i][k]))));
+  const order = q.solution.map((s, i) => ({ s, i })).sort((a, b) => differ[b.i] - differ[a.i]);
+  const rules = order.map(({ s }) => `<div class="step">${icon(s.symbol)}<p>${s.lines.slice(0, -1).join(' ')}</p></div>`);
+  if (order.length === 1 || !differ.includes(false)) return rules;
+  return [`<p>Compare the options before you follow anything. They only disagree about these symbols, so you can ignore the rest:</p><div class="step">${order.filter(({ i }) => differ[i]).map(({ s }) => icon(s.symbol)).join('')}</div>`, ...rules];
+}
+
 export function solution(q, response) {
   if (q.type === 'latin') return latinSolution(q, response);
   if (q.type === 'figures') {

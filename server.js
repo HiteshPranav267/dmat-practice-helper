@@ -8,10 +8,10 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 const publicDir = resolve(root, 'public');
 const dataDir = resolve(process.env.DMAT_DATA ?? join(root, 'data'));
 const port = Number(process.env.PORT ?? 5178);
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
 const send = (res, status, body, type = 'application/json') => {
-  res.writeHead(status, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-store' });
+  res.writeHead(status, { 'Content-Type': type.startsWith('image/') ? type : `${type}; charset=utf-8`, 'Cache-Control': 'no-store' });
   res.end(body);
 };
 

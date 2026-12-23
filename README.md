@@ -22,6 +22,20 @@ npm start
 
 Then open http://localhost:5178.
 
+## Endless practice
+
+Core Module tasks without a clock, for practising rather than testing yourself.
+
+- Pick one kind of task or a mix, and the level you want to start at.
+- Two right answers in a row move you up a level, a wrong one moves you down. In the mix, each kind of task has its own level.
+- Hints get more concrete step by step but never give the final answer. An answer with a hint keeps your level where it is.
+- The worked solution comes right after each answer.
+- Your streak, best streak and open question are kept in the browser. They don't mix with the scores of the timed sets.
+
+## On your phone
+
+Open the link above, then choose "Add to Home screen" in the browser menu. The app gets its own icon and also works without a connection.
+
 ## Core Module
 
 Three sections, each with 20 tasks in 25 minutes and no negative marking.
@@ -93,6 +107,8 @@ The tests build 1,000 Extreme questions per section, plus 200 for each other lev
 ```
 server.js            serves the app and saves attempts to data/
 public/app.js        screens and timer
+public/endless.js    the untimed game, with its level rules in ladder.js
+public/sw.js         keeps a copy of the app for offline use
 public/render.js     draws matrices, equations and grids
 public/score.js      marking and weak rule types
 public/store.js      saves attempts: files locally, browser storage online

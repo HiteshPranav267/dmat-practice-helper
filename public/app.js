@@ -1,11 +1,12 @@
 import { SECTIONS, makeSection } from './gen/index.js';
 import { question, solution } from './render.js';
 import { mark, weakRules } from './score.js';
+import { LEVEL_NAMES, load, store, header } from './ui.js';
+import { openEndless, closeEndless, endlessSummary } from './endless.js';
 import { listAttempts, getAttempt, saveAttempt, whereSaved } from './store.js';
 
 const app = document.getElementById('app');
 const SESSION = 'dmat-session', PENDING = 'dmat-unsaved', SETTINGS = 'dmat-settings';
-const LEVEL_NAMES = { low: 'Low', medium: 'Medium', high: 'High', extreme: 'Extreme', progressive: 'Progressive', mixed: 'Mixed' };
 const CORE_LEVELS = ['low', 'medium', 'high', 'extreme', 'progressive'];
 const GENERAL_INSTRUCTIONS = [
   'Each text is followed by six or seven questions. Every question has four options, and exactly one is right.',
@@ -34,10 +35,6 @@ const INSTRUCTIONS = {
   general: GENERAL_INSTRUCTIONS,
 };
 
-const load = (key, fallback) => {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
-};
-const store = (key, value) => localStorage.setItem(key, JSON.stringify(value));
 const today = () => new Date().toLocaleDateString('en-CA'); // yyyy-mm-dd, local time
 const clock = (seconds) =>
   `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
@@ -45,9 +42,6 @@ const clock = (seconds) =>
 const settings = { level: 'extreme', ...load(SETTINGS, {}), date: today() };
 let session = null; // the running section
 let ticker = null;
-
-const header = (title, sub, right = '') =>
-  `<header><div class="bar"><strong>dMAT practice</strong><span>${title}</span><span class="right">${right}</span></div><div class="subbar">${sub}</div></header>`;
 
 const levelOf = (section) => (SECTIONS[section].module === 'general' ? 'mixed' : settings.level);
 const longName = (section) => (SECTIONS[section].module === 'general' ? `General, ${SECTIONS[section].title.toLowerCase()}` : SECTIONS[section].title);
@@ -71,6 +65,7 @@ async function home() {
       <button class="primary" data-start="${key}">${first ? 'Retake' : 'Start'}</button></td></tr>`;
   }).join('');
 
+  const played = endlessSummary();
   const weak = weakRules(history);
   const weakTable = weak.length
     ? `<table><tr><th>Area</th><th>Section</th><th>Missed</th><th>Miss rate</th><th>Avg. time</th></tr>${weak.map((r) => `
@@ -91,6 +86,10 @@ async function home() {
       ${failed ? `<p class="warning">${failed}</p>` : ''}
       ${load(PENDING, []).length ? '<p class="warning">Some results are not saved yet. The app will try again the next time this page opens.</p>' : ''}
       ${running ? `<p class="warning">A section is still running: ${longName(running.section)}. <button data-resume>Resume</button></p>` : ''}
+      <h2>Endless practice</h2>
+      <p class="note">Core Module tasks without a clock, with hints. Two right in a row and they get harder, one wrong and they get easier.</p>
+      <p><a class="button primary big" href="#play">${played ? 'Open the game' : 'Play'}</a>${played ? ` <span class="aside">${played.solved} solved, best streak ${played.best}</span>` : ''}</p>
+      <h2>Timed sets</h2>
       <div class="controls">
         <label>Set of <input type="date" id="date" value="${settings.date}" max="${today()}"></label>
         <span>No calculator. No notes.</span>
@@ -104,9 +103,10 @@ async function home() {
       <h2>General Academic Module</h2>
       <p class="note">Texts from mathematics, science, engineering, business, economics and the humanities, with questions on each. The exam has about 60 questions in 90 minutes. There are 24 different short sets and 5 different full modules, and no text appears in two of them. The date decides which one you get, so pick an earlier date to do another one today.</p>
       <table class="sections"><tr><th>Section</th><th>Tasks</th><th>Time</th><th>First score</th><th></th></tr>${rows('general')}</table>
-      <h2>Weak areas</h2>${weakTable}
-      <h2>Past attempts</h2>${past}
+      <h2>Weak areas</h2><div class="scroll">${weakTable}</div>
+      <h2>Past attempts</h2><div class="scroll">${past}</div>
       <p class="note">Attempts are saved ${whereSaved}. Unofficial practice tool, not affiliated with g.a.s.t.</p>
+      ${matchMedia('(display-mode: standalone)').matches ? '' : '<p class="note">To keep this on your phone, open the browser menu and choose “Add to Home screen”. It then works without a connection too.</p>'}
     </div>`;
 
   app.querySelector('#date').onchange = (e) => { settings.date = e.target.value || today(); home(); };
@@ -354,4 +354,12 @@ document.addEventListener('keydown', (e) => {
 });
 window.addEventListener('pagehide', () => session && save());
 
-home();
+// #play is the endless game, everything else the home page. A running timed section is never interrupted.
+function route() {
+  if (session) return;
+  if (location.hash === '#play') { stopTicker(); openEndless(); } else { closeEndless(); home(); }
+}
+window.addEventListener('hashchange', route);
+route();
+
+navigator.serviceWorker?.register('sw.js').catch(() => {}); // without it the app still works online
